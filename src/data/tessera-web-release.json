@@ -1,1 +1,8 @@
-null
+{
+  "schemaVersion": 1,
+  "tag": "v0.2.3",
+  "sourceSha": "771e6f317f4969f491d4080d0531d542b138968e",
+  "sha256": "d4832e6b0970fadaf53c1211cbf154704e23c7ff6ce22c3d2a7fca277b52efdb",
+  "assetName": "Tessera-0.2.3-web.zip",
+  "basePath": "/tessera/app/v0.2.3/"
+}
