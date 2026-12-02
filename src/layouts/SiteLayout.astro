@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; description: string; theme?: 'home' | 'knowweft' | 'tessera' }
-const { title, description, theme = 'home' } = Astro.props;
+interface Props { title: string; description: string; theme?: 'home' | 'knowweft' | 'tessera'; noindex?: boolean; canonical?: string }
+const { title, description, theme = 'home', noindex = false, canonical } = Astro.props;
 const path = Astro.url.pathname;
 const shareImage = Astro.site ? new URL('/images/social-cover.png', Astro.site).href : '/images/social-cover.png';
 ---
@@ -11,15 +11,17 @@ const shareImage = Astro.site ? new URL('/images/social-cover.png', Astro.site).
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#080f1e" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={shareImage} />
-    {Astro.site && <link rel="canonical" href={new URL(path, Astro.site).href} />}
+    {Astro.site && <link rel="canonical" href={new URL(canonical ?? path, Astro.site).href} />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+  <slot name="head" />
   </head>
   <body data-theme={theme}>
     <a class="skip-link" href="#main">跳到主要内容</a>

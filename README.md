@@ -85,8 +85,10 @@ KnowWeft 的标志和示例画面来自本机 `knowweft-source/media/`；Tessera
 网站为个人项目，未指定开源许可证；各产品品牌和第三方依赖仍适用各自授权。
 # Tessera 在线版接入
 
-`/tessera/online/` 是 Flutter 应用外壳，`/tessera/app/` 是稳定入口。网站只下载 `cyamz/Tessera` 指定 Release 的 Web ZIP，不复制 Flutter 业务源码。
+`/tessera/app/` 是稳定入口（全屏顶层打开最新版应用：一张入口页读 `tessera-release.json` 后跳到版本目录，保留查询参数与 hash）；`/tessera/online/` 已是历史入口，改为跳转页；`/tessera/tools/` 是每个在线工具的落地页（可被搜到，一键直达 `/tessera/app/#/tools/<slug>`）。首页与介绍页的「打开网页版」直接指向稳定入口。网站只下载 `cyamz/Tessera` 指定 Release 的 Web ZIP，不复制 Flutter 业务源码。
 
-`src/data/tessera-web-release.json` 是持久版本指针；null 表示首个正式 Web 包尚未发布，此时显示待发布说明。源码仓发布成功后用独立 `WEBSITE_SYNC_TOKEN` 更新清单并触发本仓构建。构建顺序为 Astro check/build → 下载并校验 ZIP/包内元信息 → 合入 dist → 整站测试/真实 iframe ready → 单一 Pages 部署 → 线上探针。
+`src/data/tessera-web-release.json` 是持久版本指针；null 表示首个正式 Web 包尚未发布，此时显示待发布说明。源码仓发布成功后用独立 `WEBSITE_SYNC_TOKEN` 更新清单并触发本仓构建。
+
+构建分两步装包（2026-12-02 起）：`node scripts/install-tessera-web.mjs --manifest src/data/tessera-web-release.json --prepare .tessera-stage --zip <web.zip>` 先解包校验、读包内能力真源写出 `src/data/tessera-web-availability.json`（git 忽略），Astro 据此只为该版本真正可用的工具生成落地页；`pnpm build` 后再 `--install .tessera-stage --dist dist` 把暂存合入 `dist/tessera/app/<tag>/`（合入是一次性的，重复 install 要先再 prepare）。顺序是 prepare → Astro check/build → install → 整站测试（`pnpm test`，含落地页与包内能力真源的核对）→ 真实浏览器探针（`node scripts/probe-tessera-web.mjs --dist dist`：本机自动找 Chrome/Edge，也可 `CHROME_PATH` 或 `--chrome` 指定；CI 用 Playwright Chromium）→ 单一 Pages 部署 → 线上探针。已安装包带 `pwa: true` 时探针另验可安装性、应用 service worker 与断网重开。
 
 正常发布不手工改清单或提交 dist。失败可重跑 `Deploy to GitHub Pages`；回滚用 Actions 的 `Roll back Tessera Web`，选择包含 Web 附件的既有正式 tag。部署使用同一个 Pages 并发组，较新提交取消过期部署。首包发布前不能把在线页可访问等同于工具已上线。

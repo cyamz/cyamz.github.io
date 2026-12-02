@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .preview/
+.tessera-stage/
+src/data/tessera-web-availability.json

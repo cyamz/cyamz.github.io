@@ -1,0 +1,108 @@
+---
+// 单个工具的落地页：可被搜索到的说明 + 一键直达（稳定入口 + hash 路由）。
+// 只为当前钉住版本真正可用的工具生成；操作清单与直达链接文案同样按
+// 可用性文件过滤——旧版本应用不认网址时不展示直达链接。
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { tesseraTools, availableTools, availableOperations, deepLink, deepLinkSupported, operationNames, tesseraAppUrl } from '../../../scripts/tessera-tools.mjs';
+import { availability } from '../../../data/tessera-web-availability';
+const tools = availableTools(tesseraTools, availability);
+
+// Astro 在独立作用域里求值 getStaticPaths：它用到的值必须在函数内计算。
+export function getStaticPaths() {
+  return availableTools(tesseraTools, availability).map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+const { tool } = Astro.props;
+const others = tools.filter((t) => t.slug !== tool.slug);
+const operations = availableOperations(tool, availability).map((id) => operationNames[id]);
+const direct = deepLinkSupported(availability);
+const examples = direct ? (tool.examples ?? []) : [];
+const title = `${tool.name}在线使用｜Tessera 千机`;
+const description = `${tool.tagline}${tool.description.slice(0, 90)}`;
+const schema = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'WebApplication', name: `Tessera 千机 · ${tool.name}`, url: new URL(deepLink(tool), Astro.site ?? 'https://cyamz.top').href,
+  applicationCategory: 'UtilityApplication', operatingSystem: 'Web', description: tool.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+});
+---
+<SiteLayout title={title} description={description} theme="tessera">
+  <script type="application/ld+json" set:html={schema} />
+  <article class="tool container">
+    <nav class="crumbs" aria-label="面包屑"><a href="/tessera/">千机</a><span aria-hidden="true">/</span><a href="/tessera/tools/">在线工具</a><span aria-hidden="true">/</span><span aria-current="page">{tool.name}</span></nav>
+    <header class="head">
+      <p class="eyebrow">Tessera · {tool.english}</p>
+      <h1>{tool.name}<span class="dot">.</span></h1>
+      <p class="tagline">{tool.tagline}</p>
+      <div class="actions">
+        <a class="button primary" href={deepLink(tool)}>立即打开{direct ? '' : '工作台'} <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href={tesseraAppUrl}>完整工作台</a>
+      </div>
+      {direct && <p class="hint">也可以收藏这个地址，下次直接进来：{examples.length > 0 && <span>换个算式就改地址里的 <code>q=</code>。</span>}</p>}
+    </header>
+    {examples.length > 0 && (
+      <section class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">试一个</h2>
+        <ul>{examples.map((example) => <li><a href={deepLink(tool, example.query)}>{example.label} <span aria-hidden="true">→</span></a></li>)}</ul>
+      </section>
+    )}
+    <section class="body">
+      <h2>能做什么</h2>
+      <p>{tool.description}</p>
+      <ul class="highlights">{tool.highlights.map((line) => <li>{line}</li>)}</ul>
+      {operations.length > 0 && (
+        <>
+          <h2>浏览器里可用的功能</h2>
+          <ul class="ops">{operations.map((name) => <li>{name}</li>)}</ul>
+        </>
+      )}
+    </section>
+    <aside class="facts">
+      <div><h3>数据在哪</h3><p>计算、记录与设置都留在你的浏览器里，不上传。</p></div>
+      <div><h3>和桌面版的关系</h3><p>同一套源码。截图、热键、多窗口等依赖本机系统的功能只在桌面版提供。</p></div>
+      <div><h3>怎么打开最快</h3><p>从首页点「打开网页版」直接进入；每个工具也有自己的地址。</p></div>
+    </aside>
+    {others.length > 0 && (
+      <nav class="others" aria-label="其他在线工具">
+        <h2>其他在线工具</h2>
+        <ul>{others.map((t) => <li><a href={`/tessera/tools/${t.slug}/`}><b>{t.name}</b><small>{t.tagline}</small></a></li>)}</ul>
+      </nav>
+    )}
+  </article>
+</SiteLayout>
+
+<style>
+  :global(body[data-theme='tessera']) { background: #f6f5fb; color: #191927; }
+  .tool { padding-top: 128px; padding-bottom: 110px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 10px; color: #9190a5; font-size: 12px; }
+  .crumbs a { color: #6a6a85; } .crumbs a:hover { color: #533afd; }
+  .head { margin-top: 28px; }
+  .head h1 { margin: 14px 0 18px; font-size: clamp(44px, 5.2vw, 76px); font-weight: 550; line-height: 1.05; letter-spacing: -.05em; }
+  .dot { color: #533afd; }
+  .tagline { max-width: 640px; color: #55556b; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.7; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 30px; }
+  .actions .primary { background: #533afd; color: #fff; box-shadow: 0 16px 50px rgba(83,58,253,.26); }
+  .hint { margin-top: 14px; color: #77768c; font-size: 13px; }
+  code { padding: .1em .4em; border-radius: 4px; background: rgba(83,58,253,.08); color: #533afd; font: .9em Consolas, monospace; }
+  h2 { margin: 0 0 16px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .examples { margin-top: 46px; padding: 24px 28px; border: 1px solid #dcdbea; background: #fff; }
+  .examples ul { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .examples a { display: inline-flex; gap: 10px; padding: 11px 16px; border: 1px solid #dcdbea; border-radius: 8px; color: #533afd; background: #f9f9fc; font-size: 14px; }
+  .examples a:hover { border-color: #533afd; }
+  .body { display: grid; grid-template-columns: 1.25fr .75fr; gap: 8% 60px; margin-top: 56px; }
+  .body > p { grid-column: 1; color: #55556b; font-size: 16px; line-height: 1.85; }
+  .highlights { grid-column: 1; margin: 0; padding: 0; list-style: none; }
+  .highlights li { padding: 13px 0; border-top: 1px solid #e1e0f1; color: #343447; font-size: 15px; }
+  .highlights li::before { content: '—'; margin-right: 12px; color: #533afd; }
+  .body h2:nth-of-type(2) { grid-column: 2; grid-row: 1; align-self: end; }
+  .ops { grid-column: 2; grid-row: 2 / span 2; margin: 0; padding: 0; list-style: none; }
+  .ops li { display: inline-block; margin: 0 8px 8px 0; padding: 6px 12px; border: 1px solid #dcdbea; border-radius: 999px; background: #fff; color: #55556b; font-size: 13px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 64px; padding: 32px 0; border-block: 1px solid #e1e0f1; }
+  .facts h3 { margin: 0 0 10px; font-size: 15px; font-weight: 650; }
+  .facts p { color: #6a6a85; font-size: 14px; line-height: 1.75; }
+  .others { margin-top: 56px; }
+  .others ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .others a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px; border: 1px solid #dcdbea; background: #fff; }
+  .others a:hover { border-color: #533afd; }
+  .others b { font-size: 16px; font-weight: 600; }
+  .others small { color: #77768c; font-size: 12px; line-height: 1.6; }
+  @media (max-width: 980px) { .tool { padding-top: 112px; } .body { grid-template-columns: 1fr; } .body > p, .highlights, .body h2:nth-of-type(2), .ops { grid-column: 1; grid-row: auto; } .others ul { grid-template-columns: 1fr 1fr; } .facts { grid-template-columns: 1fr; gap: 18px; } }
+  @media (max-width: 720px) { .tool { padding-top: 92px; padding-bottom: 72px; } .actions { align-items: stretch; flex-direction: column; } .examples { padding: 18px; } }
+</style>

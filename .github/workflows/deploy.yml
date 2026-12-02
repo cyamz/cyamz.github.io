@@ -27,11 +27,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Prepare pinned Tessera Web（下载校验，并写出当前版本可用工具清单供构建读取）
+        run: node scripts/install-tessera-web.mjs --manifest src/data/tessera-web-release.json --prepare .tessera-stage
       - run: pnpm build
         env:
           SITE_URL: 'https://cyamz.top'
-      - name: Install pinned Tessera Web
-        run: node scripts/install-tessera-web.mjs --manifest src/data/tessera-web-release.json --dist dist
+      - name: Install pinned Tessera Web into dist（版本目录 + 稳定入口）
+        run: node scripts/install-tessera-web.mjs --manifest src/data/tessera-web-release.json --install .tessera-stage --dist dist
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - name: Smoke final site

@@ -1,0 +1,64 @@
+---
+// 在线工具索引：只为当前钉住版本真正可用的工具生成（可用性文件由
+// 安装器在构建前写出；本地开发没有该文件时按全部工具生成）。
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { tesseraTools, availableTools, deepLink, tesseraAppUrl } from '../../../scripts/tessera-tools.mjs';
+import { availability } from '../../../data/tessera-web-availability';
+const tools = availableTools(tesseraTools, availability);
+const tag = availability?.tag ?? null;
+---
+<SiteLayout title="Tessera 千机｜在线工具" description="计算器、单位换算、开发工具箱、文件中心等在线工具，与桌面版同源，打开即用，数据留在你的浏览器。" theme="tessera">
+  <section class="tools container">
+    <div class="section-top">
+      <div>
+        <p class="eyebrow">Tessera · Online tools</p>
+        <h1>在线工具</h1>
+      </div>
+      <p class="section-aside">与桌面版共用同一套源码。<br />打开即用，数据留在你的浏览器。</p>
+    </div>
+    <div class="lead">
+      <p>每个工具都能单独打开，也能进入完整工作台一起用。{tag && <span class="tag">当前版本 {tag}</span>}</p>
+      <a class="button primary" href={tesseraAppUrl}>打开完整工作台 <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="tool-grid">
+      {tools.map((tool) => (
+        <li class="tool">
+          <a class="tool-open" href={deepLink(tool)}>
+            <span class="tool-head"><b>{tool.name}</b><small>{tool.english}</small></span>
+            <span class="tool-tagline">{tool.tagline}</span>
+            <span class="tool-foot">立即打开 <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="tool-more" href={`/tessera/tools/${tool.slug}/`}>能做什么</a>
+        </li>
+      ))}
+    </ul>
+    <p class="note">截图、热键、多窗口等依赖本机系统的功能只在桌面版提供。<a href="/tessera/">了解桌面版</a></p>
+  </section>
+</SiteLayout>
+
+<style>
+  :global(body[data-theme='tessera']) { background: #f6f5fb; color: #191927; }
+  .tools { padding-top: 160px; padding-bottom: 120px; }
+  .section-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+  .section-top h1 { margin: 14px 0 0; font-size: clamp(40px, 4.7vw, 68px); line-height: 1.1; letter-spacing: -.045em; font-weight: 550; }
+  .section-aside { max-width: 300px; color: #6a6a85; font-size: 14px; line-height: 1.75; text-align: right; }
+  .lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin: 36px 0 40px; padding: 24px 28px; border: 1px solid #dcdbea; background: #fff; }
+  .lead p { color: #6a6a85; font-size: 15px; }
+  .lead .button { background: #533afd; color: #fff; box-shadow: 0 16px 50px rgba(83,58,253,.26); }
+  .tag { margin-left: 10px; padding: 3px 9px; border: 1px solid #dcdbea; border-radius: 999px; color: #6a6a85; font: 12px/1.5 Consolas, monospace; }
+  .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .tool { display: flex; flex-direction: column; border: 1px solid #dcdbea; background: #fff; transition: border-color .25s, box-shadow .25s; }
+  .tool:hover { border-color: #533afd; box-shadow: 0 24px 70px rgba(25,25,39,.1); }
+  .tool-open { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 26px 24px 18px; }
+  .tool-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .tool-head b { font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
+  .tool-head small { color: #9190a5; font: 10px/1.3 Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .tool-tagline { color: #55556b; font-size: 14px; line-height: 1.7; }
+  .tool-foot { margin-top: auto; color: #533afd; font-size: 13px; font-weight: 600; }
+  .tool-more { padding: 12px 24px 16px; border-top: 1px solid #ecebf4; color: #77768c; font-size: 12px; }
+  .tool-more:hover { color: #533afd; }
+  .note { margin-top: 36px; color: #77768c; font-size: 13px; }
+  .note a { color: #533afd; }
+  @media (max-width: 980px) { .tools { padding-top: 120px; } .tool-grid { grid-template-columns: 1fr 1fr; } .section-aside { display: none; } }
+  @media (max-width: 720px) { .tools { padding-top: 96px; padding-bottom: 72px; } .tool-grid { grid-template-columns: 1fr; } .lead { padding: 18px; } .lead .button { width: 100%; } }
+</style>
