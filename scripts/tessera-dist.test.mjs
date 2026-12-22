@@ -79,3 +79,14 @@ test('首页与介绍页有直达全屏应用的入口', {skip}, async () => {
   }
   assert.match(await readFile(join(output, 'tessera/index.html'), 'utf8'), /href="\/tessera\/tools\/"/);
 });
+
+test('首页的在线工具与已安装包一致：只列可用的、每个都打得开、显示当前版本', {skip}, async () => {
+  const html = await readFile(join(output, 'index.html'), 'utf8');
+  const support = JSON.parse(await readFile(join(output, release.basePath, 'assets/assets/web_support.json'), 'utf8'));
+  const expected = availableTools(tesseraTools, {plugins: support.plugins, operations: support.operations, features: support.features}).map((t) => t.slug);
+  assert.ok(expected.length > 0);
+  const listed = [...new Set([...html.matchAll(/href="\/tessera\/tools\/([a-z]+)\/"/g)].map((m) => m[1]))].sort();
+  assert.deepEqual(listed, expected.sort(), '首页列出的在线工具应与包内能力真源一致');
+  for (const slug of listed) await access(join(output, 'tessera/tools', slug, 'index.html'));  // 每个链接在产物里都有页面
+  assert.ok(html.includes(release.tag), `首页应显示当前钉住的版本 ${release.tag}`);
+});

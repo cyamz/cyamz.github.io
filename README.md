@@ -1,22 +1,23 @@
-# CY 个人作品展厅
+# CY 个人站
 
 ## 简介
-个人作品集静态站，包含首页、KnowWeft 知织宣传页与 Tessera 千机宣传页。self_review 与 Creator 作为探索中的项目展示。
+个人站静态页。首页是全站目录（软件、在线工具、技能、进行中），另有 KnowWeft 知织与 Tessera 千机的介绍页，以及 Tessera 在线工具的落地页。
 
 ## 技术栈
 Astro 5.18.2、Three.js 0.187.0、TypeScript 5.9.3、pnpm 10.24.0。原生 CSS 与浏览器事件处理；没有后端、数据库或运行时第三方请求。
 
 ## 项目结构
 ```text
-src/pages/             三个独立页面及局部视觉样式
-src/layouts/           导航、页脚、页面元信息
+src/pages/             各页面及局部视觉样式
+src/layouts/           导航、页脚、回到顶部、页面元信息
 src/components/        3D 场景及 SVG 降级视觉
 src/scripts/           场景生命周期、知识演示、工具逻辑
 src/styles/            全站排版与共享组件
-src/data/              作品与探索项目资料
+src/data/              首页目录数据（site.ts）与 Tessera 网页版版本指针
 public/brand/          从原项目复制的正式品牌资产
 public/images/         示例画面、分享封面
-scripts/               单元测试、静态产物检查与视觉截图回归
+public/fonts/          首页宋体子集（构建时按首页实际用字生成）与许可证
+scripts/               单元测试、静态产物检查、视觉截图回归、首页字体子集
 docs/superpowers/      已确认的设计与实施记录
 .github/workflows/     GitHub Pages 自动部署工作流
 ```
@@ -50,16 +51,21 @@ node scripts/capture-preview.mjs
 脚本通过 Chrome DevTools Protocol 精确设置 1440×900 与 390×844 视口，输出 `.preview/*.png` 与 `.preview/report.json`（记录横向溢出、内容裁切与 WebGL 渲染状态），并额外截取减少动态效果的首页。默认使用本机 Chrome，可用 `CHROME_PATH` 覆盖；首个参数可指定站点地址，默认 `http://127.0.0.1:4321`。不需要额外安装 npm 依赖。
 
 ## 页面与交互
-页面采用产品优先顺序：首页先展示已发布作品，产品子页先展示现有交互体验，再展示产品介绍。Tessera 当前在线体验为长度换算与文本整理，尚未接入完整 Flutter Web 应用。
+页面采用产品优先顺序：产品子页先展示现有交互体验，再展示产品介绍；首页是全站目录。Tessera 在线版是与桌面版同源的完整工作台，按浏览器能力开放功能。
 
-- `/`：三种空间装置主题、项目入口、正在构建的作品、关于创作者。
+- `/`：全站目录。左栏是谁，右边按分类列出每个子页面，引导点连到它的路径；右缘是竖排的「目录」。没有标语。
+- 页头只有品牌、GitHub，以及非首页上的「目录」；右下角「回到顶部」在滚过一屏左右后出现（没有脚本时始终显示）。
 - `/knowweft/`：知识节点选择、可拖动时间线、浏览器概念演示和真实示例画面。
 - `/tessera/`：四组工具预览、真实长度换算、文本整理、常见问题。
 - 外部下载链接前往各项目公开 GitHub Releases，不固定过期的安装包版本。
 
 ## 配置说明
-项目摘要在 `src/data/projects.ts`。完整产品内容在对应 Astro 页面；3D 由 `Scene.astro` 和 `scene.ts` 统一管理。
-未来扩展项目时新增页面，再补充首页数据和导航。当前没有后台 API、账号或数据上传。
+首页目录的唯一数据源是 `src/data/site.ts`：分类（`categories`）下挂条目，一个条目就是一个子页面或一个合集。加页面时在对应分类里加一条：`href` 写站内路径或站外完整地址；`desc` 是一句事实说明；`actions` 是行下方的入口（`primary` 渲染成实心按钮）；合集可以用 `children` 挂子条目（缩进显示）或用 `meta` 标出数量，条目多时只放合集入口。没有公开页面的条目不写 `href`，用 `status` 标明状态。
+
+「在线工具」一节不手写：条目来自当前钉住的 Tessera 网页版包内的能力真源（见下文），只为真正可用的工具生成，所以首页列出的每个工具都打得开，版本跟着包走。部署测试会核对首页列表与已安装包一致。
+
+首页用自托管的 Noto Serif SC 子集（国内访问不了 Google Fonts）。`pnpm build` 会在 Astro 构建后按 `dist/index.html` 实际用到的字重新生成 `public/fonts/noto-serif-sc-home.woff2` 并拷进产物；本机没有 Noto Serif SC 时脚本会从 Google Fonts 仓库下载源字体。漏掉的字只会回退到系统宋体，不会显示成方框。3D 由 `Scene.astro` 和 `scene.ts` 统一管理，现在只有两个产品页在用。
+当前没有后台 API、账号或数据上传。
 
 ## 部署说明
 站点已通过 GitHub Actions 自动部署到 GitHub Pages：仓库 `cyamz/cyamz.github.io`，工作流 `.github/workflows/deploy.yml` 在 push 到 `main` 时执行构建并上传 `dist/`。默认地址为 `https://cyamz.github.io/`；自定义域名 `cyamz.top` 在仓库 Settings → Pages → Custom domain 配置，DNS 记录在域名服务商处维护。

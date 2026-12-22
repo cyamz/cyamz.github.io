@@ -6,10 +6,11 @@
   "packageManager": "pnpm@10.24.0",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-home-font.mjs --dist dist",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "check": "astro check",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "fonts": "node scripts/build-home-font.mjs"
   },
   "dependencies": {
     "astro": "5.18.2",
@@ -20,6 +21,7 @@
     "@astrojs/check": "0.9.12",
     "@types/three": "0.187.0",
     "playwright": "1.49.1",
+    "subset-font": "^2.10.0",
     "typescript": "5.9.3",
     "yazl": "3.3.1"
   }
