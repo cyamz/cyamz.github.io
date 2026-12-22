@@ -22,7 +22,13 @@ const localChrome = argIf('--chrome') || process.env.CHROME_PATH || await (async
   }
   return null;
 })();
-const launch = () => localChrome ? chromium.launch({headless:true, executablePath: localChrome}) : chromium.launch({headless:true, channel:'chromium'});
+// CI 的 runner 没有显卡，新版 Chrome 也不再自动回退到软件 WebGL：不显式打开的话，
+// 带 3D 场景的页面会报「WebGL 上下文创建失败」，探针随之失败（参数与 capture-preview.mjs 一致）。
+const launch = () => chromium.launch({
+  headless: true,
+  ...(localChrome ? { executablePath: localChrome } : { channel: 'chromium' }),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
 
 let server;
 let base = argIf('--base-url');
