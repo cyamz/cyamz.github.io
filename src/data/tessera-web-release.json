@@ -1,8 +1,8 @@
 {
-  "tag": "v0.2.4",
   "schemaVersion": 1,
-  "sha256": "2d5458c02b1a3ed688a9fb8c046f7ade15d3fe6418a7fea200d18833465a4830",
-  "basePath": "/tessera/app/v0.2.4/",
-  "assetName": "Tessera-0.2.4-web.zip",
-  "sourceSha": "dd6f25d62d4e86a8ccc6b834080d0e66b81768db"
+  "tag": "v0.3.0",
+  "sourceSha": "0df07ed8b6aad8b8efb7ea2ff78b7ff3581be84a",
+  "sha256": "6c6a4e7a221a157ea06f7663c914990aef54c457b7f4cd939f540f4b785fa481",
+  "assetName": "Tessera-0.3.0-web.zip",
+  "basePath": "/tessera/app/v0.3.0/"
 }
