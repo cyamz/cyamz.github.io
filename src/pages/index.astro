@@ -13,7 +13,7 @@ const sections: Category[] = categories.map((category) => category.source === 't
   : category);
 
 const isExternal = (href: string) => /^[a-z]+:\/\//i.test(href);
-const linkAttrs = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+const linkAttrs = (href: string, external?: boolean) => (external || (isExternal(href) && !href.startsWith('https://cyamz.top/')) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 // 右端「在哪里」：站内显示路径，站外显示域名，没有页面显示状态。
 const where = (entry: Entry) => {
   if (entry.where) return entry.where;
@@ -22,8 +22,8 @@ const where = (entry: Entry) => {
 };
 let row = 0;
 const nextRow = () => `--i:${row++}`;
-const title = 'CY｜软件、在线工具与技能';
-const description = 'CY 的个人站目录：KnowWeft 知织、Tessera 千机两个软件，Tessera 网页版的在线工具，以及进行中的项目。';
+const title = 'CY｜软件、技能图谱与在线工具';
+const description = 'CY 的个人站目录：KnowWeft 知织、Tessera 千机，开源 Agent Skills 可视化图谱 PaintSkills-Atlas 与 PaintSkills Skill，以及 Tessera 网页版在线工具。';
 ---
 <SiteLayout title={title} description={description}>
   <Fragment slot="head">
@@ -43,7 +43,7 @@ const description = 'CY 的个人站目录：KnowWeft 知织、Tessera 千机两
     <div class="toc" id="toc">
       <h2 class="toc-title">目录</h2>
       {sections.map((category) => (
-        <section id={category.id} class:list={['cat', { major: category.id === 'software' }]} aria-labelledby={`${category.id}-title`}>
+        <section id={category.id} class:list={['cat', { major: category.id === 'software' || category.id === 'skills' }]} aria-labelledby={`${category.id}-title`}>
           <h2 id={`${category.id}-title`}>{category.title}</h2>
           <ol>
             {category.entries.map((entry) => {
@@ -63,9 +63,11 @@ const description = 'CY 的个人站目录：KnowWeft 知织、Tessera 千机两
                   {entry.actions && (
                     <p class="acts">
                       {entry.actions.map((action) => (
-                        action.primary
-                          ? <a class="button" href={action.href} {...linkAttrs(action.href)}>{action.label}</a>
-                          : <a class="act" href={action.href} {...linkAttrs(action.href)}>{action.label}</a>
+                        action.copyText
+                          ? <button type="button" class="act act-copy" data-copy={action.copyText}>{action.label}</button>
+                          : action.primary
+                            ? <a class="button" href={action.href} {...linkAttrs(action.href!, action.external)}>{action.label}</a>
+                            : <a class="act" href={action.href} {...linkAttrs(action.href!, action.external)}>{action.label}</a>
                       ))}
                       {entry.platform && <span class="platform">{entry.platform}</span>}
                     </p>
@@ -98,6 +100,35 @@ const description = 'CY 的个人站目录：KnowWeft 知织、Tessera 千机两
 
     <p class="spine" aria-hidden="true">目录</p>
   </div>
+  <script is:inline>
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (!btn) return;
+      var text = btn.getAttribute('data-copy') || '';
+      if (!text) return;
+      var done = function () {
+        var old = btn.getAttribute('data-orig-label') || btn.textContent;
+        btn.setAttribute('data-orig-label', old);
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+        done();
+      }
+    });
+  </script>
 </SiteLayout>
 
 <style is:global>
@@ -149,6 +180,8 @@ a.lead:hover .dots { --dots: #8F87EA; }
 .acts { margin: 10px 0 0; padding: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14.5px; }
 .act { color: var(--indigo); border-bottom: 1px solid #C9C5F1; padding-bottom: 1px; }
 .act:hover { border-color: var(--indigo); }
+.act-copy { background: none; border: 0; border-bottom: 1px dashed #9D96EC; padding: 0 0 1px; font: inherit; cursor: pointer; }
+.act-copy:hover { border-bottom-style: solid; border-color: var(--indigo); }
 .platform { color: var(--sub); }
 .acts :global(.button) { min-height: 0; height: 34px; padding: 0 14px; border-radius: 6px; font-size: 14.5px; font-weight: 500; background: #15181F; color: #fff; box-shadow: none; transform: none; }
 .acts :global(.button:hover) { transform: none; background: #392DD8; }

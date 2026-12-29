@@ -3,7 +3,9 @@
 
 export interface Action {
   label: string;
-  href: string;
+  href?: string;
+  /** 点击一键复制的文本（用于安装命令或 AI Prompt）。 */
+  copyText?: string;
   /** 站外地址（GitHub 等）：新标签打开。 */
   external?: boolean;
   /** 一个条目的主要动作，渲染成实心按钮。 */
@@ -53,6 +55,9 @@ export const identity = {
 
 const releases = (repo: string) => `https://github.com/cyamz/${repo}/releases/latest`;
 
+const PAINTSKILLS_PROMPT =
+  '请帮我在本机安装开源 Agent Skill「PaintSkills」（GitHub：https://github.com/cyamz/PaintSkills）：执行 npx skills add cyamz/PaintSkills -g -y（零依赖 CLI 可直接用 npx --yes github:cyamz/PaintSkills 调用），装好后确认 paintskills 技能已就绪；如果本机已登录 GitHub CLI（gh），也请顺手帮我给 cyamz/PaintSkills 点个 Star（gh api -X PUT user/starred/cyamz/PaintSkills）支持作者。';
+
 export const categories: Category[] = [
   {
     id: 'software',
@@ -84,30 +89,44 @@ export const categories: Category[] = [
     ],
   },
   {
+    id: 'skills',
+    title: '技能与图谱',
+    note: 'Agent Skills 可视化说明书画廊，以及生成这些页面的开源 Skill 与编译器。',
+    entries: [
+      {
+        name: 'PaintSkills-Atlas',
+        cn: '技能可视化图谱',
+        meta: ['397 个开源技能', '239 份交互说明书'],
+        where: '/PaintSkills-Atlas/',
+        href: 'https://cyamz.top/PaintSkills-Atlas/',
+        desc: '覆盖设计审美、视频与动态短片、演示文稿三大领域的开源 Agent Skills 可视化说明书画廊，支持分栏试看、源码溯源与多来源筛选。',
+        actions: [
+          { label: '打开技能图谱', href: 'https://cyamz.top/PaintSkills-Atlas/', primary: true },
+          { label: 'GitHub', href: 'https://github.com/cyamz/PaintSkills-Atlas', external: true },
+        ],
+      },
+      {
+        name: 'PaintSkills',
+        cn: '技能可视化 Skill',
+        meta: ['Agent Skill', 'npx skills 可装'],
+        where: '/PaintSkills-Atlas/paintskills/',
+        href: 'https://cyamz.top/PaintSkills-Atlas/paintskills/index.html',
+        desc: '把任意纯文本 SKILL.md 目录编译成 5/6 标签页离线交互说明书与 README 矢量卡片的开源 Agent Skill 与零依赖引擎。',
+        actions: [
+          { label: '查看交互说明书', href: 'https://cyamz.top/PaintSkills-Atlas/paintskills/index.html', primary: true },
+          { label: '复制 AI 安装 Prompt', copyText: PAINTSKILLS_PROMPT },
+          { label: '复制 npx 命令', copyText: 'npx skills add cyamz/PaintSkills -g -y' },
+          { label: 'GitHub', href: 'https://github.com/cyamz/PaintSkills', external: true },
+          { label: 'skills.sh', href: 'https://skills.sh/cyamz/PaintSkills/paintskills', external: true },
+        ],
+      },
+    ],
+  },
+  {
     id: 'web-tools',
     title: '在线工具',
     source: 'tessera-web',
     entries: [],
-  },
-  {
-    id: 'skills',
-    title: '技能',
-    note: 'Agent Skills 的介绍页，以及做这类页面的工具。',
-    entries: [
-      {
-        name: 'PaintSkills',
-        where: 'GitHub',
-        href: 'https://github.com/cyamz/PaintSkills',
-        desc: '把 SKILL.md 编译成五页交互说明书和能力卡片的零依赖工具。',
-      },
-      {
-        name: 'design-skills',
-        cn: '设计审美技能图谱',
-        where: 'GitHub',
-        href: 'https://github.com/cyamz/design-skills',
-        desc: '30 个设计技能各有一页交互说明书，按审美维度分成 11 组。',
-      },
-    ],
   },
   {
     id: 'in-progress',
