@@ -96,7 +96,7 @@ export const categories: Category[] = [
       {
         name: 'PaintSkills-Atlas',
         cn: '技能可视化图谱',
-        meta: ['397 个开源技能', '258 份交互说明书'],
+        meta: ['539 个开源技能', '278 份交互说明书'],
         where: '/PaintSkills-Atlas/',
         href: 'https://cyamz.top/PaintSkills-Atlas/',
         desc: '覆盖设计审美、视频与动态短片、演示文稿三大领域的开源 Agent Skills 可视化说明书画廊，支持分栏试看、源码溯源与多来源筛选。',
